@@ -91,4 +91,12 @@ public interface HttpSession {
      * @return true 表示新创建
      */
     boolean isNew();
+
+    /**
+     * 判断 Session 是否有效
+     * 知识点：Session 可能因超时或主动 invalidate 而失效
+     *
+     * @return true 表示有效，false 表示已失效
+     */
+    boolean isValid();
 }

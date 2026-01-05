@@ -2,6 +2,7 @@ package com.minitomcat.connector;
 
 import com.minitomcat.servlet.http.Cookie;
 import com.minitomcat.servlet.http.HttpServletResponse;
+import com.minitomcat.util.http.CookieUtils;
 import com.minitomcat.util.http.HttpResponse;
 
 import java.io.IOException;
@@ -97,31 +98,14 @@ public class HttpResponseAdapter implements HttpServletResponse {
 
     @Override
     public void addCookie(Cookie cookie) {
-        // TODO: 第五阶段实现 Cookie
-        StringBuilder sb = new StringBuilder();
-        sb.append(cookie.getName()).append("=").append(cookie.getValue());
-
-        if (cookie.getMaxAge() >= 0) {
-            sb.append("; Max-Age=").append(cookie.getMaxAge());
-        }
-
-        if (cookie.getPath() != null) {
-            sb.append("; Path=").append(cookie.getPath());
-        }
-
-        if (cookie.getDomain() != null) {
-            sb.append("; Domain=").append(cookie.getDomain());
-        }
-
-        if (cookie.isSecure()) {
-            sb.append("; Secure");
-        }
-
-        if (cookie.isHttpOnly()) {
-            sb.append("; HttpOnly");
-        }
-
-        addHeader("Set-Cookie", sb.toString());
+        /**
+         * 知识点：Set-Cookie 响应头
+         * 1. 使用 CookieUtils 生成 Set-Cookie 响应头字符串
+         * 2. 通过 addHeader 添加到响应头
+         * 3. 支持多个 Set-Cookie 响应头（每个 Cookie 独立）
+         */
+        String setCookieHeader = CookieUtils.generateSetCookieHeader(cookie);
+        addHeader("Set-Cookie", setCookieHeader);
     }
 
     // ==================== ServletResponse 方法 ====================

@@ -31,6 +31,13 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- Mini Tomcat Session 模块 -->
+        <dependency>
+            <groupId>com.minitomcat</groupId>
+            <artifactId>mini-tomcat-session</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- 日志 -->
         <dependency>
             <groupId>org.slf4j</groupId>

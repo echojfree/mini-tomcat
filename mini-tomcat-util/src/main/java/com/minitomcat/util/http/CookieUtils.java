@@ -1,5 +1,7 @@
 package com.minitomcat.util.http;
 
+import com.minitomcat.servlet.http.Cookie;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

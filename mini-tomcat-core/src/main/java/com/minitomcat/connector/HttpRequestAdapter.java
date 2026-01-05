@@ -3,6 +3,8 @@ package com.minitomcat.connector;
 import com.minitomcat.servlet.http.Cookie;
 import com.minitomcat.servlet.http.HttpServletRequest;
 import com.minitomcat.servlet.http.HttpSession;
+import com.minitomcat.session.SessionManager;
+import com.minitomcat.util.http.CookieUtils;
 import com.minitomcat.util.http.HttpRequest;
 
 import java.io.IOException;
@@ -82,20 +84,38 @@ public class HttpRequestAdapter implements HttpServletRequest {
 
     @Override
     public HttpSession getSession() {
-        // TODO: 第五阶段实现
-        return null;
+        return getSession(true);
     }
 
     @Override
     public HttpSession getSession(boolean create) {
-        // TODO: 第五阶段实现
-        return null;
+        /**
+         * 知识点：Session 获取流程
+         * 1. 从 Cookie 中获取 JSESSIONID
+         * 2. 根据 Session ID 从 SessionManager 获取 Session
+         * 3. 如果 Session 不存在且 create=true，创建新 Session
+         * 4. 如果创建了新 Session，需要通过 Response 设置 Cookie（在 Response 中处理）
+         */
+
+        // 1. 从 Cookie 中获取 Session ID
+        String sessionId = CookieUtils.getSessionId(getCookies());
+
+        // 2. 根据 Session ID 获取 Session
+        SessionManager sessionManager = SessionManager.getInstance();
+        HttpSession session = sessionManager.getSession(sessionId, create);
+
+        return session;
     }
 
     @Override
     public Cookie[] getCookies() {
-        // TODO: 第五阶段实现
-        return new Cookie[0];
+        /**
+         * 知识点：Cookie 解析
+         * 1. 从请求头中获取 Cookie 字符串
+         * 2. 解析 Cookie 字符串为 Cookie 数组
+         */
+        String cookieHeader = httpRequest.getHeader("Cookie");
+        return CookieUtils.parseCookies(cookieHeader);
     }
 
     // ==================== ServletRequest 方法 ====================

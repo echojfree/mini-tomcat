@@ -2,8 +2,11 @@ package com.minitomcat.connector;
 
 import com.minitomcat.container.ServletContainer;
 import com.minitomcat.servlet.ServletException;
+import com.minitomcat.servlet.http.Cookie;
 import com.minitomcat.servlet.http.HttpServletRequest;
 import com.minitomcat.servlet.http.HttpServletResponse;
+import com.minitomcat.servlet.http.HttpSession;
+import com.minitomcat.util.http.CookieUtils;
 import com.minitomcat.util.http.HttpRequest;
 import com.minitomcat.util.http.HttpResponse;
 import com.minitomcat.util.http.HttpResponseBuilder;
@@ -97,6 +100,20 @@ public class ServletRequestHandler implements RequestHandler {
 
             // 调用 Servlet 容器处理请求
             servletContainer.service(servletRequest, servletResponse);
+
+            /**
+             * 知识点：Session Cookie 自动设置
+             * 1. 获取当前请求的 Session（如果有）
+             * 2. 如果 Session 是新创建的，自动添加 JSESSIONID Cookie
+             * 3. Cookie 通过 Set-Cookie 响应头发送给客户端
+             */
+            HttpSession session = servletRequest.getSession(false);
+            if (session != null && session.isNew()) {
+                // Session 是新创建的，添加 JSESSIONID Cookie
+                Cookie sessionCookie = CookieUtils.createSessionCookie(session.getId());
+                servletResponse.addCookie(sessionCookie);
+                logger.debug("添加新 Session Cookie: {}", session.getId());
+            }
 
             // 如果使用了 ByteArrayOutputStream，将数据设置到响应
             // 知识点：Servlet 通过 PrintWriter 写入的数据需要转换为 byte[]

@@ -1,5 +1,7 @@
 package com.minitomcat.session;
 
+import com.minitomcat.servlet.http.HttpSession;
+
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Map;
