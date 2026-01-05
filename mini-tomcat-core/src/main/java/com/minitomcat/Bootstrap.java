@@ -1,7 +1,9 @@
 package com.minitomcat;
 
 import com.minitomcat.connector.BioEndpoint;
+import com.minitomcat.connector.ServletRequestHandler;
 import com.minitomcat.connector.StaticResourceHandler;
+import com.minitomcat.container.ServletContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,21 +53,46 @@ public class Bootstrap {
             // 2. 创建静态资源目录（如果不存在）
             createWebRootIfNeeded(webRoot);
 
-            // 3. 创建静态资源处理器
-            StaticResourceHandler handler = new StaticResourceHandler(webRoot);
+            // 3. 创建 Servlet 容器
+            // 知识点：Servlet 容器管理 Servlet 生命周期和 URL 映射
+            ServletContainer servletContainer = new ServletContainer("", webRoot);
 
-            // 4. 创建 BIO 端点
-            BioEndpoint endpoint = new BioEndpoint(port, handler);
+            // 4. 注册 Servlet
+            // 知识点：注册 Servlet 到容器，配置 URL 映射
+            servletContainer.registerServlet(
+                    "helloServlet",
+                    "com.minitomcat.examples.HelloServlet",
+                    "/hello"
+            );
+            logger.info("注册 Servlet: /hello -> HelloServlet");
 
-            // 5. 注册关闭钩子（优雅关闭）
+            // 5. 创建静态资源处理器
+            StaticResourceHandler staticHandler = new StaticResourceHandler(webRoot);
+
+            // 6. 创建 Servlet 请求处理器（组合静态资源处理器）
+            // 知识点：责任链模式，先尝试 Servlet，失败则使用静态资源处理器
+            ServletRequestHandler servletHandler = new ServletRequestHandler(
+                    servletContainer,
+                    staticHandler
+            );
+
+            // 7. 创建 BIO 端点
+            BioEndpoint endpoint = new BioEndpoint(port, servletHandler);
+
+            // 8. 注册关闭钩子（优雅关闭）
             // 知识点：Shutdown Hook，JVM 关闭时执行清理操作
-            registerShutdownHook(endpoint);
+            registerShutdownHook(endpoint, servletContainer);
 
-            // 6. 启动服务器
+            // 9. 启动服务器
             logger.info("========================================");
             logger.info("启动参数:");
             logger.info("  端口: {}", port);
             logger.info("  静态资源目录: {}", new File(webRoot).getAbsolutePath());
+            logger.info("  Servlet 容器: 已启用");
+            logger.info("========================================");
+            logger.info("访问示例:");
+            logger.info("  http://localhost:{}/hello", port);
+            logger.info("  http://localhost:{}/hello?name=YourName", port);
             logger.info("========================================");
 
             endpoint.start();
@@ -152,11 +179,13 @@ public class Bootstrap {
      * 应用场景：关闭数据库连接、释放资源、保存状态等
      *
      * @param endpoint BIO 端点
+     * @param servletContainer Servlet 容器
      */
-    private static void registerShutdownHook(BioEndpoint endpoint) {
+    private static void registerShutdownHook(BioEndpoint endpoint, ServletContainer servletContainer) {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             logger.info("收到关闭信号，正在停止 Mini Tomcat...");
             endpoint.stop();
+            servletContainer.destroy();
         }, "shutdown-hook"));
     }
 }

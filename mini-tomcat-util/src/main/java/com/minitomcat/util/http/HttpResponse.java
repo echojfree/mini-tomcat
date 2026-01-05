@@ -1,5 +1,6 @@
 package com.minitomcat.util.http;
 
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,6 +41,12 @@ public class HttpResponse {
      * 响应体内容（字节数组）
      */
     private byte[] body;
+
+    /**
+     * 输出流（用于 Servlet 输出）
+     * 知识点：在响应对象中保存输出流引用，方便 Servlet 写入数据
+     */
+    private OutputStream outputStream;
 
     /**
      * 构造函数
@@ -125,6 +132,14 @@ public class HttpResponse {
      */
     public String getHeader(String name) {
         return this.headers.get(name);
+    }
+
+    public OutputStream getOutputStream() {
+        return outputStream;
+    }
+
+    public void setOutputStream(OutputStream outputStream) {
+        this.outputStream = outputStream;
     }
 
     /**

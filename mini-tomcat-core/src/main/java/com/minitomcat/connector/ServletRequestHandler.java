@@ -1,0 +1,146 @@
+package com.minitomcat.connector;
+
+import com.minitomcat.container.ServletContainer;
+import com.minitomcat.servlet.ServletException;
+import com.minitomcat.servlet.http.HttpServletRequest;
+import com.minitomcat.servlet.http.HttpServletResponse;
+import com.minitomcat.util.http.HttpRequest;
+import com.minitomcat.util.http.HttpResponse;
+import com.minitomcat.util.http.HttpResponseBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+/**
+ * Servlet 请求处理器
+ * 处理 Servlet 请求，桥接 HTTP 层和 Servlet 容器
+ *
+ * 知识点：
+ * 1. 适配器模式（连接 HTTP 和 Servlet）
+ * 2. 桥接模式
+ * 3. 异常处理
+ *
+ * @author Mini Tomcat
+ */
+public class ServletRequestHandler implements RequestHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(ServletRequestHandler.class);
+
+    /**
+     * Servlet 容器
+     */
+    private final ServletContainer servletContainer;
+
+    /**
+     * 静态资源处理器（作为后备）
+     */
+    private final StaticResourceHandler staticResourceHandler;
+
+    /**
+     * 构造函数
+     *
+     * @param servletContainer Servlet 容器
+     * @param staticResourceHandler 静态资源处理器
+     */
+    public ServletRequestHandler(ServletContainer servletContainer,
+                                  StaticResourceHandler staticResourceHandler) {
+        this.servletContainer = servletContainer;
+        this.staticResourceHandler = staticResourceHandler;
+    }
+
+    @Override
+    public void handle(HttpRequest request, HttpResponse response) throws Exception {
+        // 判断是否为 Servlet 请求
+        // 简单判断：如果 URI 不是文件扩展名，则认为是 Servlet 请求
+        String uri = request.getUri();
+
+        boolean isServletRequest = isServletRequest(uri);
+
+        if (isServletRequest) {
+            handleServletRequest(request, response);
+        } else {
+            // 处理静态资源
+            staticResourceHandler.handle(request, response);
+        }
+    }
+
+    /**
+     * 处理 Servlet 请求
+     *
+     * @param request HTTP 请求
+     * @param response HTTP 响应
+     */
+    private void handleServletRequest(HttpRequest request, HttpResponse response) {
+        InputStream inputStream = null;
+        OutputStream outputStream = null;
+
+        try {
+            // 注意：这里需要从 Socket 获取流，简化实现，暂时传 null
+            // 在实际使用时，需要从 HttpProcessor 传递流对象
+
+            // 创建 Servlet 请求和响应适配器
+            HttpServletRequest servletRequest = new HttpRequestAdapter(request, inputStream);
+            HttpServletResponse servletResponse = new HttpResponseAdapter(response, outputStream);
+
+            // 调用 Servlet 容器处理请求
+            servletContainer.service(servletRequest, servletResponse);
+
+            // 如果 Servlet 使用了 PrintWriter，需要获取内容
+            if (servletResponse instanceof HttpResponseAdapter) {
+                HttpResponseAdapter adapter = (HttpResponseAdapter) servletResponse;
+                // 响应已经通过 HttpResponse 对象设置
+            }
+
+        } catch (ServletException e) {
+            logger.error("Servlet 处理异常", e);
+            response.setStatusCode(500);
+            response.setHeader("Content-Type", "text/html; charset=UTF-8");
+            response.setBody("<html><body><h1>500 Internal Server Error</h1><p>" +
+                    e.getMessage() + "</p></body></html>");
+        } catch (IOException e) {
+            logger.error("I/O 异常", e);
+            response.setStatusCode(500);
+            response.setBody("<html><body><h1>500 Internal Server Error</h1></body></html>");
+        } catch (Exception e) {
+            logger.error("未知异常", e);
+            response.setStatusCode(500);
+            response.setBody("<html><body><h1>500 Internal Server Error</h1></body></html>");
+        }
+    }
+
+    /**
+     * 判断是否为 Servlet 请求
+     *
+     * @param uri 请求 URI
+     * @return true 表示 Servlet 请求
+     */
+    private boolean isServletRequest(String uri) {
+        // 简单判断：如果有文件扩展名（.html、.css、.js 等），则认为是静态资源
+        // 否则认为是 Servlet 请求
+
+        if (uri.equals("/") || uri.isEmpty()) {
+            return false; // 根路径返回静态首页
+        }
+
+        // 获取文件扩展名
+        int lastDot = uri.lastIndexOf('.');
+        int lastSlash = uri.lastIndexOf('/');
+
+        // 如果有扩展名且在最后一个斜杠之后
+        if (lastDot > lastSlash && lastDot > 0) {
+            String extension = uri.substring(lastDot + 1).toLowerCase();
+            // 常见静态资源扩展名
+            return !("html".equals(extension) || "htm".equals(extension) ||
+                    "css".equals(extension) || "js".equals(extension) ||
+                    "jpg".equals(extension) || "jpeg".equals(extension) ||
+                    "png".equals(extension) || "gif".equals(extension) ||
+                    "ico".equals(extension) || "svg".equals(extension));
+        }
+
+        // 没有扩展名，认为是 Servlet 请求
+        return true;
+    }
+}

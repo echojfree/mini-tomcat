@@ -70,8 +70,10 @@ public class HttpProcessor implements Runnable {
             HttpRequest request = HttpRequestParser.parse(inputStream);
             logger.info("收到请求: {} {}", request.getMethod(), request.getUri());
 
-            // 3. 创建响应对象
+            // 3. 创建响应对象并设置输出流
+            // 知识点：将输出流保存到响应对象中，供 Servlet 使用
             HttpResponse response = new HttpResponse();
+            response.setOutputStream(outputStream);
 
             // 4. 调用请求处理器处理业务逻辑
             requestHandler.handle(request, response);
