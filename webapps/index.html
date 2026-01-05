@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Tomcat - 欢迎页面</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎉 欢迎使用 Mini Tomcat</h1>
+            <p class="subtitle">手写简化版 Tomcat，覆盖 Java 后端面试核心知识点</p>
+        </header>
+
+        <main>
+            <section class="info-box">
+                <h2>✅ 第一阶段完成</h2>
+                <p>恭喜！基础 HTTP 服务器已成功运行。</p>
+            </section>
+
+            <section class="features">
+                <h2>📦 已实现功能</h2>
+                <ul>
+                    <li>✓ BIO Socket 服务器</li>
+                    <li>✓ HTTP 协议解析（请求行、请求头、请求体）</li>
+                    <li>✓ HTTP 响应构建（状态行、响应头、响应体）</li>
+                    <li>✓ 静态资源处理（HTML、CSS、JS、图片）</li>
+                    <li>✓ MIME 类型识别</li>
+                    <li>✓ 路径安全检查（防止路径穿越攻击）</li>
+                </ul>
+            </section>
+
+            <section class="knowledge">
+                <h2>💡 涉及知识点</h2>
+                <div class="tags">
+                    <span class="tag">Socket 网络编程</span>
+                    <span class="tag">HTTP 协议</span>
+                    <span class="tag">I/O 流操作</span>
+                    <span class="tag">多线程</span>
+                    <span class="tag">异常处理</span>
+                    <span class="tag">日志记录</span>
+                    <span class="tag">设计模式</span>
+                </div>
+            </section>
+
+            <section class="test">
+                <h2>🧪 功能测试</h2>
+                <div class="test-grid">
+                    <div class="test-item">
+                        <h3>GET 请求测试</h3>
+                        <p>当前页面就是 GET 请求测试</p>
+                        <button onclick="testGet()">测试 GET</button>
+                    </div>
+                    <div class="test-item">
+                        <h3>参数解析测试</h3>
+                        <p>点击按钮测试查询参数解析</p>
+                        <button onclick="testParams()">测试参数</button>
+                    </div>
+                    <div class="test-item">
+                        <h3>静态资源测试</h3>
+                        <p>查看 CSS 和 JS 是否正常加载</p>
+                        <button onclick="alert('JavaScript 加载成功！')">测试 JS</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="next-steps">
+                <h2>🚀 下一步计划</h2>
+                <ol>
+                    <li>第二阶段：实现 Servlet 容器</li>
+                    <li>第三阶段：引入线程池优化并发性能</li>
+                    <li>第四阶段：实现 Filter 和 Listener 机制</li>
+                    <li>第五阶段：实现 Session 管理</li>
+                    <li>更多精彩功能，敬请期待...</li>
+                </ol>
+            </section>
+        </main>
+
+        <footer>
+            <p>Mini Tomcat v1.0.0 | Powered by Java 8</p>
+            <p>GitHub: <a href="https://github.com/yourusername/mini-tomcat">mini-tomcat</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
