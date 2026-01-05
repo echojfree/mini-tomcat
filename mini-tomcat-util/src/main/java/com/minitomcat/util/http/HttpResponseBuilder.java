@@ -63,6 +63,51 @@ public class HttpResponseBuilder {
     }
 
     /**
+     * 构建 HTTP 响应字节数组（用于 NIO）
+     * 知识点：将响应转换为 byte[]，供 ByteBuffer 使用
+     *
+     * @param response HttpResponse 对象
+     * @return 响应字节数组
+     * @throws IOException I/O 异常
+     */
+    public static byte[] buildBytes(HttpResponse response) throws IOException {
+        // 1. 构建状态行
+        StringBuilder responseBuilder = new StringBuilder();
+        responseBuilder.append(response.getProtocol())
+                .append(" ")
+                .append(response.getStatusCode())
+                .append(" ")
+                .append(response.getStatusMessage())
+                .append("\r\n");
+
+        // 2. 构建响应头
+        for (Map.Entry<String, String> entry : response.getHeaders().entrySet()) {
+            responseBuilder.append(entry.getKey())
+                    .append(": ")
+                    .append(entry.getValue())
+                    .append("\r\n");
+        }
+
+        // 3. 空行分隔响应头和响应体
+        responseBuilder.append("\r\n");
+
+        // 4. 合并状态行+响应头+响应体
+        byte[] header = responseBuilder.toString().getBytes("UTF-8");
+        byte[] body = response.getBody();
+
+        if (body == null) {
+            return header;
+        }
+
+        // 5. 合并 header 和 body
+        byte[] result = new byte[header.length + body.length];
+        System.arraycopy(header, 0, result, 0, header.length);
+        System.arraycopy(body, 0, result, header.length, body.length);
+
+        return result;
+    }
+
+    /**
      * 发送错误响应
      *
      * @param statusCode 错误状态码

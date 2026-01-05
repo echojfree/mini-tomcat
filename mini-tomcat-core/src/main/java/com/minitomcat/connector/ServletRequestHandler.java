@@ -75,11 +75,21 @@ public class ServletRequestHandler implements RequestHandler {
      */
     private void handleServletRequest(HttpRequest request, HttpResponse response) {
         InputStream inputStream = null;
-        OutputStream outputStream = null;
+        OutputStream outputStream = response.getOutputStream();
 
         try {
             // 注意：这里需要从 Socket 获取流，简化实现，暂时传 null
             // 在实际使用时，需要从 HttpProcessor 传递流对象
+
+            // 如果 OutputStream 为 null (NIO 模式)，创建 ByteArrayOutputStream
+            // 知识点：NIO 模式下需要先收集响应数据，再一次性写入 Channel
+            java.io.ByteArrayOutputStream byteArrayOutputStream = null;
+            if (outputStream == null) {
+                byteArrayOutputStream = new java.io.ByteArrayOutputStream();
+                outputStream = byteArrayOutputStream;
+                // 设置到 response，以便后续获取
+                response.setOutputStream(outputStream);
+            }
 
             // 创建 Servlet 请求和响应适配器
             HttpServletRequest servletRequest = new HttpRequestAdapter(request, inputStream);
@@ -88,10 +98,15 @@ public class ServletRequestHandler implements RequestHandler {
             // 调用 Servlet 容器处理请求
             servletContainer.service(servletRequest, servletResponse);
 
-            // 如果 Servlet 使用了 PrintWriter，需要获取内容
-            if (servletResponse instanceof HttpResponseAdapter) {
-                HttpResponseAdapter adapter = (HttpResponseAdapter) servletResponse;
-                // 响应已经通过 HttpResponse 对象设置
+            // 如果使用了 ByteArrayOutputStream，将数据设置到响应
+            // 知识点：Servlet 通过 PrintWriter 写入的数据需要转换为 byte[]
+            if (byteArrayOutputStream != null) {
+                byteArrayOutputStream.flush();
+                byte[] data = byteArrayOutputStream.toByteArray();
+                if (data.length > 0) {
+                    // 如果 Servlet 写入了数据，设置响应体
+                    response.setBody(data);
+                }
             }
 
         } catch (ServletException e) {
