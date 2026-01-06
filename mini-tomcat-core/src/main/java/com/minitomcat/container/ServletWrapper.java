@@ -183,4 +183,19 @@ public class ServletWrapper {
     public boolean isInitialized() {
         return initialized;
     }
+
+    /**
+     * 获取 Servlet 实例
+     * 知识点：用于 FilterChain 直接调用 Servlet
+     *
+     * @return Servlet 实例
+     * @throws ServletException 如果 Servlet 未初始化
+     */
+    public Servlet getServlet() throws ServletException {
+        // 确保 Servlet 已初始化
+        if (!initialized) {
+            initServlet();
+        }
+        return servlet;
+    }
 }
