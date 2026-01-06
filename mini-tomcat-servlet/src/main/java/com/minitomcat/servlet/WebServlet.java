@@ -3,18 +3,18 @@ package com.minitomcat.servlet;
 import java.lang.annotation.*;
 
 /**
- * WebServlet Ë„
- * Servlet 3.0+ e(éË„πMn Servlet
+ * WebServlet Annotation
+ * Servlet 3.0+ alternative to web.xml servlet configuration
  *
- * Â∆π
- * 1. Ë„ˇ„ web.xml Mn
- * 2. @Retention(RetentionPolicy.RUNTIME) h:–LˆÔ«Õ∑÷
- * 3. @Target(ElementType.TYPE) h:Í˝(é{
+ * Interview Knowledge:
+ * 1. Alternative to web.xml configuration
+ * 2. @Retention(RetentionPolicy.RUNTIME) allows runtime reflection
+ * 3. @Target(ElementType.TYPE) applies to classes only
  *
- * b’Åπ
- * - Ë„ÑCË„@Retention@Target@Documented@Inherited
- * - Ë„Ñ}hSOURCECLASSRUNTIME
- * - Ë„ web.xml ÑHßweb.xml > Ë„
+ * Important Notes:
+ * - Annotation types: @Retention, @Target, @Documented, @Inherited
+ * - Retention policies: SOURCE, CLASS, RUNTIME
+ * - Priority: web.xml overrides annotations
  *
  * @author Mini Tomcat
  */
@@ -24,27 +24,27 @@ import java.lang.annotation.*;
 public @interface WebServlet {
 
     /**
-     * Servlet 
+     * Servlet name
      */
     String name() default "";
 
     /**
-     * URL  !
+     * URL patterns
      */
     String[] urlPatterns() default {};
 
     /**
-     * URL  !urlPatterns Ñ+	
+     * URL patterns (alias for urlPatterns)
      */
     String[] value() default {};
 
     /**
-     * †}zè
+     * Load on startup order
      */
     int loadOnStartup() default -1;
 
     /**
-     * À¬p
+     * Init parameters
      */
     WebInitParam[] initParams() default {};
 }

@@ -155,4 +155,11 @@ public interface ServletRequest {
      * @return 主机名
      */
     String getRemoteHost();
+
+    /**
+     * 获取请求 URI
+     *
+     * @return 请求 URI（如 /myapp/servlet）
+     */
+    String getRequestURI();
 }

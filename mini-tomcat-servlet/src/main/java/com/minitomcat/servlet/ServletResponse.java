@@ -100,4 +100,13 @@ public interface ServletResponse {
      * @return true 表示已提交
      */
     boolean isCommitted();
+
+    /**
+     * 发送错误响应
+     *
+     * @param statusCode 错误状态码
+     * @param message 错误信息
+     * @throws IOException I/O 异常
+     */
+    void sendError(int statusCode, String message) throws IOException;
 }
