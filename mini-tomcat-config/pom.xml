@@ -12,10 +12,18 @@
     </parent>
 
     <artifactId>mini-tomcat-config</artifactId>
-    <name>Mini Tomcat Config</name>
-    <description>配置解析模块</description>
+    <name>mini-tomcat-config</name>
+    <description>Configuration parsing module for Mini Tomcat</description>
 
     <dependencies>
+        <!-- Servlet API -->
+        <dependency>
+            <groupId>com.minitomcat</groupId>
+            <artifactId>mini-tomcat-servlet</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Logging -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>

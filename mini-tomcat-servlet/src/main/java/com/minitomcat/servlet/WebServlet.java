@@ -1,0 +1,50 @@
+package com.minitomcat.servlet;
+
+import java.lang.annotation.*;
+
+/**
+ * WebServlet Ë„
+ * Servlet 3.0+ e(éË„πMn Servlet
+ *
+ * Â∆π
+ * 1. Ë„ˇ„ web.xml Mn
+ * 2. @Retention(RetentionPolicy.RUNTIME) h:–LˆÔ«Õ∑÷
+ * 3. @Target(ElementType.TYPE) h:Í˝(é{
+ *
+ * b’Åπ
+ * - Ë„ÑCË„@Retention@Target@Documented@Inherited
+ * - Ë„Ñ}hSOURCECLASSRUNTIME
+ * - Ë„ web.xml ÑHßweb.xml > Ë„
+ *
+ * @author Mini Tomcat
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+@Documented
+public @interface WebServlet {
+
+    /**
+     * Servlet 
+     */
+    String name() default "";
+
+    /**
+     * URL  !
+     */
+    String[] urlPatterns() default {};
+
+    /**
+     * URL  !urlPatterns Ñ+	
+     */
+    String[] value() default {};
+
+    /**
+     * †}zè
+     */
+    int loadOnStartup() default -1;
+
+    /**
+     * À¬p
+     */
+    WebInitParam[] initParams() default {};
+}
