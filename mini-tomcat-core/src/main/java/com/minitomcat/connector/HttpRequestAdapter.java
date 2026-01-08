@@ -238,14 +238,18 @@ public class HttpRequestAdapter implements HttpServletRequest {
         return 8080;
     }
 
+
     @Override
     public String getRemoteAddr() {
-        // TODO: 从 Socket 获取
-        return "127.0.0.1";
+        // 从 HttpRequest 获取远程地址（已在 HttpProcessor 中设置）
+        String addr = httpRequest.getRemoteAddr();
+        return addr != null ? addr : "127.0.0.1";
     }
 
     @Override
     public String getRemoteHost() {
-        return "localhost";
+        // 从 HttpRequest 获取远程主机名（已在 HttpProcessor 中设置）
+        String host = httpRequest.getRemoteHost();
+        return host != null ? host : "localhost";
     }
 }

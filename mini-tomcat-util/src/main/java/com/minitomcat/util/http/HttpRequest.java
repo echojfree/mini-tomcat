@@ -48,6 +48,17 @@ public class HttpRequest {
     private String body;
 
     /**
+     * 远程客户端 IP 地址
+     * 知识点：Socket.getRemoteSocketAddress()
+     */
+    private String remoteAddr;
+
+    /**
+     * 远程客户端主机名
+     */
+    private String remoteHost;
+
+    /**
      * 构造函数
      */
     public HttpRequest() {
@@ -105,6 +116,22 @@ public class HttpRequest {
         this.body = body;
     }
 
+    public String getRemoteAddr() {
+        return remoteAddr;
+    }
+
+    public void setRemoteAddr(String remoteAddr) {
+        this.remoteAddr = remoteAddr;
+    }
+
+    public String getRemoteHost() {
+        return remoteHost;
+    }
+
+    public void setRemoteHost(String remoteHost) {
+        this.remoteHost = remoteHost;
+    }
+
     /**
      * 添加请求头
      * @param name 头名称
@@ -150,6 +177,8 @@ public class HttpRequest {
                 ", headers=" + headers +
                 ", parameters=" + parameters +
                 ", body='" + body + '\'' +
+                ", remoteAddr='" + remoteAddr + '\'' +
+                ", remoteHost='" + remoteHost + '\'' +
                 '}';
     }
 }

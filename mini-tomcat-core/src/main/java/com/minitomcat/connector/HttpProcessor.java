@@ -69,6 +69,7 @@ public class HttpProcessor implements Runnable {
             logger.debug("开始解析 HTTP 请求...");
             HttpRequest request = HttpRequestParser.parse(inputStream);
             logger.info("收到请求: {} {}", request.getMethod(), request.getUri());
+// 2.1 设置远程地址信息（从 Socket 获取）            // 知识点：Socket.getInetAddress() 获取远程客户端地址            request.setRemoteAddr(socket.getInetAddress().getHostAddress());            request.setRemoteHost(socket.getInetAddress().getHostName());
 
             // 3. 创建响应对象并设置输出流
             // 知识点：将输出流保存到响应对象中，供 Servlet 使用
